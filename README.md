@@ -1,16 +1,16 @@
 # ASTRA
 
-ASTRA is a small **Python voice-assistant prototype for Kali Linux**. It listens for a wake phrase, speaks a Hindi greeting, loops a user-supplied music file, and shuts down on a stop phrase or ESC.
+ASTRA ek chhota **Python voice-assistant prototype** hai jo Kali Linux par chalta hai. Ye microphone se wake phrase sunta hai, Hindi greeting bolta hai, apni music file loop karta hai, aur stop phrase ya ESC par band hota hai.
 
-> **Scope:** ASTRA is a prototype, not a complete JARVIS. It does not answer general questions, search the internet, open applications, manage files, control cybersecurity tools, or store conversation memory.
+> **Scope:** Ye complete JARVIS nahi hai. Abhi general questions, internet search, application/file control, cybersecurity tools, ya conversation memory nahi hai.
 
 ![ASTRA interface preview](docs/screenshots/astra-hud.png)
 
-**[Watch the scripted demo video](docs/demo/astra-demo.mp4)** · [Demo notes](docs/demo/README.md)
+[Demo video dekhein](docs/demo/astra-demo.mp4) · [Customization guide](docs/CUSTOMIZATION.md) · [Demo notes](docs/demo/README.md)
 
-## Quick start — no microphone or models needed
+## Pehle demo chala kar dekho
 
-Python 3.10+ is required. From the repository root:
+Python 3.10+ chahiye. Repository root se:
 
 ```bash
 python3 -m venv .venv
@@ -19,19 +19,19 @@ python -m pip install -e .
 python -m astra --demo
 ```
 
-The demo uses scripted transcripts. It does **not** use a microphone, download Whisper, synthesize speech, or play music.
+Demo mein scripted transcripts use hote hain. Ismein microphone, Whisper download, speech synthesis, ya music playback nahi hota.
 
-Run the tests with either standard-library unittest or pytest:
+Tests:
 
 ```bash
 python -m unittest discover -s tests -v
-# or, after installing the development extras:
+# Development extras install hone ke baad:
 pytest
 ```
 
 ## Real voice setup on Kali Linux
 
-Install the system audio tools, then the Python voice dependencies:
+System audio tools aur Python dependencies install karein:
 
 ```bash
 sudo apt update
@@ -41,72 +41,79 @@ source .venv/bin/activate
 python -m pip install -r requirements.txt
 ```
 
-Create the local asset directories and add your own files:
+Local asset folders banayein aur apni files rakhein:
 
 ```bash
 mkdir -p models assets
-# Place the Hindi Piper voice here:
+# Hindi Piper voice:
 #   models/hi_IN-pratham-medium.onnx
-# Place your own music file here (or set ASTRA_MUSIC_FILE to another path):
+# Apni music file (ya ASTRA_MUSIC_FILE se doosra path):
 #   assets/back_in_black_intro.mp3
 ```
 
-The model and music files are intentionally not committed. Use a Piper Hindi voice named `hi_IN-pratham-medium`; its optional `.onnx.json` config can be supplied with `ASTRA_PIPER_CONFIG`. Whisper `tiny` is downloaded by `faster-whisper` on first use, so the first real run needs internet access.
+Model aur music files intentionally commit nahi kiye gaye hain. Piper ke liye `hi_IN-pratham-medium` voice use karein; uske matching `.onnx.json` config ko `ASTRA_PIPER_CONFIG` se de sakte hain. Whisper `tiny` pehli real run par `faster-whisper` se download hota hai, isliye pehle run mein internet chahiye.
 
-Check the complete setup before starting:
+Setup check aur start:
 
 ```bash
 python -m astra --check
 python -m astra
 ```
 
-If you do not want background music, use:
+Music ke bina chalana ho to:
 
 ```bash
 python -m astra --no-music
 ```
 
-The real runtime requires a working microphone, ALSA output, Piper, and the configured model. `--demo` is the supported way to try the command flow on a machine without those resources.
+Real runtime ke liye working microphone, ALSA output, Piper, aur configured model chahiye. Hardware ke bina command flow ke liye `--demo` use karein.
 
 ## Commands
 
 | Input | ASTRA behavior |
 | --- | --- |
-| `activate Astra` or `activate` | Speak the Hindi greeting and start the configured music loop |
-| `stop`, `stop Astra`, or `exit Astra` | Speak the stop message, stop music, and exit |
-| `ESC` | Request the same safe shutdown (requires `pynput` and a desktop session) |
-| `Ctrl+C` | Stop cleanly |
-| Anything else | Ignore it and continue listening |
+| `activate Astra` ya `activate` | Hindi greeting sunaaye aur configured music loop start kare |
+| `stop`, `stop Astra`, ya `exit Astra` | Stop message sunaaye, music band kare, aur exit ho |
+| `ESC` | Safe shutdown request (desktop session aur `pynput` chahiye) |
+| `Ctrl+C` | Cleanly stop kare |
+| Doosra kuch bhi | Ignore kare aur listening continue rahe |
 
-Stop phrases are checked before wake phrases, so a transcript containing both cannot accidentally activate ASTRA.
+Stop phrases pehle check hote hain, isliye wake aur stop dono language ek transcript mein hone par bhi safe shutdown path chalta hai.
 
-## Configuration
+## Apne hisaab se customize karein
 
-Settings can be supplied with environment variables or CLI flags. Relative paths are resolved from the directory where ASTRA is launched.
+Common changes ke liye environment variables ya CLI flags ka use karein. Relative paths us directory se resolve hote hain jahan ASTRA launch hota hai.
 
-| Variable | Default | Purpose |
+| Variable | Default | Kaam |
 | --- | --- | --- |
 | `ASTRA_WHISPER_MODEL` | `tiny` | faster-whisper model size |
 | `ASTRA_WHISPER_DEVICE` | `cpu` | Whisper compute device |
 | `ASTRA_WHISPER_COMPUTE_TYPE` | `int8` | Whisper compute type |
-| `ASTRA_WHISPER_LANGUAGE` | `en` | recognition language for commands |
-| `ASTRA_AUDIO_DEVICE` | system default | PortAudio input name or index |
-| `ASTRA_RECORD_SECONDS` | `3` | length of each recording |
+| `ASTRA_WHISPER_LANGUAGE` | `en` | command recognition language |
+| `ASTRA_AUDIO_DEVICE` | system default | PortAudio input name/index |
+| `ASTRA_RECORD_SECONDS` | `3` | har recording ki length |
+| `ASTRA_INPUT_SAMPLE_RATE` | `48000` | microphone sample rate |
+| `ASTRA_WHISPER_SAMPLE_RATE` | `16000` | Whisper input sample rate |
 | `ASTRA_PIPER_MODEL` | `models/hi_IN-pratham-medium.onnx` | Hindi Piper model |
 | `ASTRA_PIPER_CONFIG` | unset | optional Piper JSON config |
-| `ASTRA_MUSIC_FILE` | `assets/back_in_black_intro.mp3` | music to loop; empty disables music |
+| `ASTRA_MUSIC_FILE` | `assets/back_in_black_intro.mp3` | loop hone wali music; khali = off |
 | `ASTRA_WAKE_WORDS` | `activate astra,activate` | comma-separated wake phrases |
 | `ASTRA_STOP_WORDS` | `stop,stop astra,exit astra` | comma-separated stop phrases |
+| `ASTRA_GREETING` | Hindi greeting | activation par bolne wala text |
+| `ASTRA_STOP_MESSAGE` | Hindi stop message | shutdown par bolne wala text |
 
-For example:
+Example:
 
 ```bash
-export ASTRA_PIPER_MODEL="$PWD/models/hi_IN-pratham-medium.onnx"
-export ASTRA_MUSIC_FILE="$PWD/assets/back_in_black_intro.mp3"
-python -m astra --whisper-model tiny --record-seconds 3
+export ASTRA_WAKE_WORDS="hello astra,activate"
+export ASTRA_RECORD_SECONDS="2"
+export ASTRA_MUSIC_FILE="$PWD/assets/my-track.mp3"
+python -m astra --whisper-model tiny
 ```
 
-## How it works
+Microphone devices, voice models, GPU settings, naye command actions, HUD colors, aur troubleshooting ke detailed examples ke liye **[customization guide](docs/CUSTOMIZATION.md)** dekhein. Settings process start par padhi jaati hain; change ke baad restart karein.
+
+## Kaam kaise karta hai
 
 ```text
 microphone (48 kHz)
@@ -123,40 +130,41 @@ faster-whisper (tiny) -> transcript -> command classifier
                                       +-- stop/ESC --> stop music and exit
 ```
 
-- `astra/assistant.py` owns the small, testable state machine.
-- `astra/audio.py` handles recording, conversion, and Whisper transcription.
-- `astra/output.py` handles Piper speech and looping FFplay music.
-- `astra/keyboard.py` provides the optional background ESC listener.
-- `astra/demo.py` provides the hardware-free scripted demonstration.
-- `astra/commands.py` performs side-effect-free command classification.
+- `astra/assistant.py` command-loop state machine handle karta hai.
+- `astra/audio.py` recording, conversion, aur Whisper transcription karta hai.
+- `astra/output.py` Piper speech aur looping FFplay music handle karta hai.
+- `astra/keyboard.py` optional background ESC listener deta hai.
+- `astra/demo.py` hardware-free scripted demonstration deta hai.
+- `astra/commands.py` side-effect-free command classification karta hai.
 
-## Screenshots and video
+## Screenshots aur video
 
 - `docs/screenshots/astra-hud.png` — rendered red/gold interface preview.
 - `docs/screenshots/astra-stop.png` — stopped-state interface preview.
-- `docs/demo/astra-demo.mp4` — scripted activation, greeting, music, and stop sequence.
+- `docs/demo/astra-demo.mp4` — scripted activation, greeting, music, aur stop sequence.
 
-These are **demo assets**, not claims of a physical microphone or speaker test. The video is a simulated interface demonstration generated by `tools/render_demo.py`; real voice recognition still needs the setup above. The current application HUD is a clean console HUD; the red/gold desktop HUD remains a future interface goal.
+Ye **demo assets** hain, physical microphone/speaker test ka claim nahi. Video `tools/render_demo.py` se banaya gaya simulated interface demonstration hai. Current application HUD console-based hai; red/gold desktop HUD future goal hai.
 
-## Current limitations and next stages
+## Abhi kya limited hai
 
-The prototype deliberately leaves general AI and sensitive computer control out of scope. A sensible next roadmap is:
+Prototype deliberately general AI aur sensitive computer control se bahar rakhta hai. Agla sensible roadmap:
 
-1. Make microphone capture, wake-word detection, and Hindi/English recognition reliable.
-2. Add a local or online AI brain for questions and natural conversation.
-3. Add application/file/system control only with explicit confirmation for sensitive actions.
-4. Add defensive cybersecurity explanations and lab-report helpers.
-5. Add user preferences and conversation memory.
-6. Build the futuristic red-and-gold desktop HUD and animations.
+1. Microphone, wake-word detection, aur Hindi/English recognition reliable banana.
+2. Questions/natural conversation ke liye local ya online AI brain add karna.
+3. Application/file/system control sirf explicit confirmation ke saath add karna.
+4. Defensive cybersecurity explanations aur lab-report helpers.
+5. User preferences aur conversation memory.
+6. Futuristic red-and-gold desktop HUD aur animations.
 
 ## Project layout
 
 ```text
 astra/                 Python package
-tests/                 dependency-free regression tests
-docs/screenshots/      interface preview
-docs/demo/             scripted MP4 demo and notes
-tools/render_demo.py   reproducible visual asset generator
+tests/                 regression tests
+docs/CUSTOMIZATION.md  customization examples
+docs/screenshots/      interface previews
+docs/demo/             scripted MP4 demo aur notes
+tools/render_demo.py   visual asset generator
 assets/                user-supplied audio (not committed)
 models/                user-supplied Piper model (not committed)
 ```

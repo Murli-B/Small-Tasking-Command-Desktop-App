@@ -32,6 +32,20 @@ class SettingsTests(unittest.TestCase):
         self.assertIsNone(settings.music_file)
         self.assertEqual(settings.wake_words, ("hello astra", "activate"))
 
+    def test_custom_messages_stop_words_and_piper_config_are_loaded(self):
+        settings = Settings.from_env(
+            {
+                "ASTRA_STOP_WORDS": "stop,quit astra",
+                "ASTRA_GREETING": "Hello from ASTRA",
+                "ASTRA_STOP_MESSAGE": "Goodbye",
+                "ASTRA_PIPER_CONFIG": "models/custom-voice.onnx.json",
+            }
+        )
+        self.assertEqual(settings.stop_words, ("stop", "quit astra"))
+        self.assertEqual(settings.greeting, "Hello from ASTRA")
+        self.assertEqual(settings.stop_message, "Goodbye")
+        self.assertEqual(settings.piper_config, Path("models/custom-voice.onnx.json"))
+
     def test_invalid_numeric_environment_value_is_actionable(self):
         with self.assertRaisesRegex(ValueError, "ASTRA_RECORD_SECONDS"):
             Settings.from_env({"ASTRA_RECORD_SECONDS": "three"})

@@ -14,6 +14,10 @@ models/
 assets/*.mp3
 assets/*.wav
 
+# Local environment files
+.env
+.env.*
+
 # Editor/OS files
 .DS_Store
 Thumbs.db
