@@ -1,0 +1,19 @@
+# Python and local environments
+.venv/
+__pycache__/
+*.py[cod]
+*.egg-info/
+build/
+dist/
+.pytest_cache/
+.coverage
+htmlcov/
+
+# Local voice models and user-supplied audio
+models/
+assets/*.mp3
+assets/*.wav
+
+# Editor/OS files
+.DS_Store
+Thumbs.db
