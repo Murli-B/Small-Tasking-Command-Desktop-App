@@ -1,0 +1,2 @@
+# Install the project with the complete voice-assistant dependency set.
+-e .[voice,piper]

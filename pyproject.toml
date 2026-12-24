@@ -1,0 +1,35 @@
+[build-system]
+requires = ["setuptools>=68", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "astra-voice-assistant"
+version = "0.1.0"
+description = "A clean Python voice-assistant prototype for Kali Linux"
+readme = "README.md"
+requires-python = ">=3.10"
+dependencies = []
+
+[project.optional-dependencies]
+voice = [
+    "numpy>=1.24",
+    "sounddevice>=0.4.6",
+    "faster-whisper>=1.0.0",
+    "pynput>=1.7.6",
+]
+piper = ["piper-tts>=1.2.0"]
+dev = [
+    "pytest>=8.0",
+    "Pillow>=10.0",
+    "imageio-ffmpeg>=0.5.0",
+]
+
+[project.scripts]
+astra = "astra.cli:main"
+
+[tool.setuptools.packages.find]
+include = ["astra*"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-ra"
